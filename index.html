@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#08090D">
+  <title>MARK &amp; MASHA OS • Release 2027</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235c0a1b' stroke='%23e5c17b' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f6e2b3' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23121216' stroke='%23e5c17b' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23e5c17b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Фоновый HTML5 аудиоплеер СТРОГО без createMediaElementSource для file:/// -->
+  <audio id="bgAudio" src="audio/track.mp3" loop preload="auto"></audio>
+
+  <!-- Фоновые холсты: золотая звёздная пыль + салют/конфетти -->
+  <canvas id="starfieldCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       ЭКРАН 1: ВАУ-ИНТРО В СТИЛЕ MACOS-ТЕРМИНАЛА (SYSTEM BOOT)
+       ====================================================================== -->
+  <section id="bootScreen" class="boot-screen" aria-label="Загрузка MARK & MASHA OS 2027">
+    <button id="skipBootBtn" class="boot-skip-btn" type="button" title="Пропустить интро">
+      Пропустить <span aria-hidden="true">→</span>
+    </button>
+
+    <div class="terminal-window" role="region" aria-label="Терминал запуска 2027">
+      <div class="terminal-header">
+        <div class="mac-lights" aria-hidden="true">
+          <span class="mac-dot dot-red"></span>
+          <span class="mac-dot dot-yellow"></span>
+          <span class="mac-dot dot-green"></span>
+        </div>
+        <div id="terminalTitle" class="terminal-title">mark_and_masha — zsh — 2027</div>
+        <div class="terminal-header-spacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="terminal-body">
+        <div class="terminal-meta">Last login: Thu Dec 31 23:59:59 on ttys027 • Darwin 27.0.0</div>
+        <div id="terminalOutput" class="terminal-output" aria-live="polite"></div>
+        <div id="terminalCursorLine" class="terminal-cursor-line">
+          <span class="prompt-symbol">❯</span>
+          <span class="terminal-cursor" aria-hidden="true"></span>
+        </div>
+
+        <div id="deployActionWrap" class="deploy-action-wrap hidden">
+          <button id="deployBtn" class="deploy-btn" type="button">
+            <span class="deploy-btn-glow" aria-hidden="true"></span>
+            <span class="deploy-btn-text">[ ▶ DEPLOY 2027 ]</span>
+          </button>
+          <p class="deploy-hint">Нажмите, чтобы развернуть обновление и включить атмосферу</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       ГЛАВНЫЙ ИНТЕРФЕЙС ПРИЛОЖЕНИЯ
+       ====================================================================== -->
+  <div id="mainApp" class="main-app hidden" aria-hidden="true">
+    <!-- Стеклянная шапка навигации -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button id="brandLogoBtn" class="brand-logo" type="button" aria-label="MARK & MASHA OS v2027">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="brandTitleText" class="brand-text">M&amp;M • v2027</span>
+        </button>
+
+        <nav class="main-nav" aria-label="Основные разделы">
+          <button class="nav-tab active" data-tab="changelog" type="button" role="tab" aria-selected="true">
+            <span class="nav-icon" aria-hidden="true">📜</span>
+            <span class="nav-label">Changelog</span>
+          </button>
+          <button class="nav-tab" data-tab="dates" type="button" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">✨</span>
+            <span class="nav-label">27 свиданий</span>
+          </button>
+          <button class="nav-tab" data-tab="resolver" type="button" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">🎲</span>
+            <span class="nav-label">Решатель споров</span>
+          </button>
+          <button class="nav-tab" data-tab="ping" type="button" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">⚡</span>
+            <span class="nav-label">Ping Check</span>
+          </button>
+        </nav>
+
+        <div class="header-controls">
+          <button id="sfxToggleBtn" class="ctrl-btn" type="button" title="Звуки интерфейса (M)" aria-label="Переключить системные звуки">
+            <span class="ctrl-icon" id="sfxIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </span>
+            <kbd class="ctrl-key">M</kbd>
+          </button>
+          <button id="fullscreenBtn" class="ctrl-btn" type="button" title="Полный экран (F)" aria-label="Переключить полноэкранный режим">
+            <span class="ctrl-icon" id="fsIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </span>
+            <kbd class="ctrl-key">F</kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================================================================
+           ВКЛАДКА 1: CHANGELOG (HERO + 6 ФОТО + PULL REQUEST + ПИСЬМО МАМЫ)
+           ================================================================== -->
+      <section id="tab-changelog" class="tab-panel active" role="tabpanel">
+        <!-- Hero-блок -->
+        <div class="hero-card glass-panel">
+          <div class="hero-photo-col">
+            <div id="heroPhotoWrap" class="photo-frame hero-photo-frame" tabindex="0" role="button" aria-label="Открыть обложечное фото в полном размере">
+              <!-- Заполняется из data.js -->
+            </div>
+          </div>
+
+          <div class="hero-content-col">
+            <div id="heroBadge" class="release-badge">
+              <span class="badge-pulse" aria-hidden="true"></span>
+              <span id="heroBadgeText">RELEASE v2027.0 • STABLE</span>
+            </div>
+
+            <h1 id="heroTitle" class="hero-title">Марк &amp; Маша</h1>
+            <p id="heroSubtitle" class="hero-subtitle">
+              Два разработчика. Одна лучшая команда. Год больших горизонтов.
+            </p>
+
+            <div id="heroMetrics" class="hero-metrics">
+              <!-- Заполняется из data.js -->
+            </div>
+
+            <div class="hero-quick-actions">
+              <button id="scrollToPrBtn" class="btn-gold-outline" type="button">
+                Перейти к Pull Request #2027 ↓
+              </button>
+              <button class="btn-ghost-indigo" data-jump-tab="dates" type="button">
+                Открыть 27 свиданий ✨
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Галерея «Наш Changelog» -->
+        <section class="section-block" aria-labelledby="changelogHeading">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">COMMIT HISTORY • 2023—2027</span>
+              <h2 id="changelogHeading" class="section-title">Наш Changelog</h2>
+            </div>
+            <p class="section-desc">Нажмите на любой кадр, чтобы рассмотреть его на весь экран</p>
+          </div>
+
+          <div id="changelogGrid" class="changelog-grid">
+            <!-- 6 карточек фото рендерятся из data.js -->
+          </div>
+        </section>
+
+        <!-- Интерактивный Pull Request #2027 -->
+        <section id="prSection" class="section-block" aria-labelledby="prHeading">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">INCOMING MERGE REQUEST</span>
+              <h2 id="prHeading" class="section-title">Pull Request #2027</h2>
+            </div>
+          </div>
+
+          <div class="pr-card glass-panel">
+            <div class="pr-top-bar">
+              <div class="pr-title-row">
+                <span id="prStatusPill" class="pr-status-pill status-open">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path>
+                  </svg>
+                  <span id="prStatusText">OPEN</span>
+                </span>
+                <h3 id="prTitleText" class="pr-title">Pull Request #2027: Обновление на счастливый год</h3>
+              </div>
+
+              <div class="pr-meta-row">
+                <span class="pr-author-chip">
+                  <span class="pr-avatar" aria-hidden="true">♥</span>
+                  <span id="prAuthorText">Mom &lt;root_admin&gt;</span>
+                </span>
+                <span class="pr-branch-flow">
+                  wants to merge into
+                  <code id="prTargetBranch" class="branch-badge">main</code>
+                  from
+                  <code id="prSourceBranch" class="branch-badge branch-source">dream-2027</code>
+                </span>
+              </div>
+            </div>
+
+            <div class="diff-box">
+              <div class="diff-file-header">
+                <span id="prFileName" class="diff-file-name">year-2027.config.yaml</span>
+                <span class="diff-stats">
+                  <span id="prAddCount" class="diff-stat-add">+6</span>
+                  <span id="prDelCount" class="diff-stat-del">-2</span>
+                </span>
+              </div>
+              <div id="prDiffLines" class="diff-lines">
+                <!-- Строки diff рендерятся из data.js -->
+              </div>
+            </div>
+
+            <div id="prActionsStage" class="pr-actions-stage">
+              <button id="approvePrBtn" class="btn-gold-primary" type="button">
+                ✅ Approve &amp; Merge
+              </button>
+              <button id="rejectPrBtn" class="btn-reject-runaway" type="button">
+                ❌ Request Changes / Reject
+              </button>
+            </div>
+          </div>
+
+          <!-- Раскрывающееся личное письмо мамы -->
+          <div id="momLetterWrap" class="mom-letter-wrap" aria-hidden="true">
+            <article class="mom-letter-card">
+              <div class="letter-ornament-top" aria-hidden="true">
+                <span></span>
+                <span class="ornament-diamond">✦</span>
+                <span></span>
+              </div>
+
+              <div class="letter-badge">COMMIT MESSAGE • FROM MOM WITH LOVE</div>
+              <h3 id="letterGreeting" class="letter-greeting"></h3>
+              <div id="letterBody" class="letter-body"></div>
+
+              <div class="letter-footer">
+                <code id="letterSignedOff" class="letter-signature">Signed-off-by: Мама ❤️</code>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           ВКЛАДКА 2: 27 СВИДАНИЙ (ИНТЕРАКТИВНЫЕ ЗОЛОТЫЕ СКРЕТЧ-КАРТЫ)
+           ================================================================== -->
+      <section id="tab-dates" class="tab-panel" role="tabpanel">
+        <div class="section-header section-header-stack">
+          <div>
+            <span class="section-eyebrow">SCRATCH CARDS • 2027 EDITION</span>
+            <h2 class="section-title">27 свиданий на 2027 год</h2>
+            <p class="section-desc">
+              Стирайте золотой слой пальцем или мышкой — по 2 особенных вечера каждый месяц 2027 года
+            </p>
+          </div>
+
+          <div class="dates-hud">
+            <div class="hud-counters">
+              <div class="hud-pill">
+                <span class="hud-label">Открыто:</span>
+                <strong id="openedCount" class="hud-value">0 / 27</strong>
+              </div>
+              <div class="hud-pill hud-pill-done">
+                <span class="hud-label">Выполнено:</span>
+                <strong id="completedCount" class="hud-value">0 / 27</strong>
+              </div>
+            </div>
+
+            <div class="dates-toolbar">
+              <div class="filter-group" role="group" aria-label="Фильтр карточек">
+                <button class="filter-btn active" data-filter="all" type="button">Все</button>
+                <button class="filter-btn" data-filter="closed" type="button">Закрытые</button>
+                <button class="filter-btn" data-filter="opened" type="button">Открытые</button>
+                <button class="filter-btn" data-filter="done" type="button">Выполненные</button>
+              </div>
+
+              <button id="openAddDateModalBtn" class="btn-gold-outline btn-sm" type="button">
+                + Добавить свою идею
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="datesGrid" class="dates-grid">
+          <!-- 27+ скретч-карточек рендерятся динамически -->
+        </div>
+        <div id="datesEmptyState" class="empty-state hidden">
+          <p>В этом фильтре пока пусто — попробуйте стереть ещё одну золотую карточку ✨</p>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           ВКЛАДКА 3: РЕШАТЕЛЬ СПОРОВ (git resolve --conflict)
+           ================================================================== -->
+      <section id="tab-resolver" class="tab-panel" role="tabpanel">
+        <div class="section-header section-header-stack">
+          <div>
+            <span class="section-eyebrow">CONFLICT RESOLUTION ENGINE</span>
+            <h2 class="section-title">Решатель споров <code class="inline-cmd">git resolve --conflict</code></h2>
+            <p class="section-desc">
+              Когда оба не против любого варианта, но выбрать невозможно — доверьтесь беспристрастному рандому
+            </p>
+          </div>
+        </div>
+
+        <div class="resolver-shell glass-panel">
+          <div class="resolver-categories" role="tablist" aria-label="Категории споров">
+            <button class="cat-btn active" data-cat="food" type="button">☕ Куда пойти / Что поесть?</button>
+            <button class="cat-btn" data-cat="evening" type="button">🎬 Чем заняться вечером?</button>
+            <button class="cat-btn" data-cat="duty" type="button">⚖️ Кто сегодня дежурный?</button>
+            <button class="cat-btn" data-cat="custom" type="button">✏️ Свой конфликт</button>
+          </div>
+
+          <div class="resolver-command-bar">
+            <span class="prompt-symbol">$</span>
+            <code id="resolverCmdText">git resolve --food-choice</code>
+          </div>
+
+          <!-- Барабан рулетки -->
+          <div class="roulette-stage">
+            <div class="roulette-pointer pointer-left" aria-hidden="true">▸</div>
+            <div class="roulette-viewport" aria-live="polite">
+              <div class="roulette-highlight-band" aria-hidden="true"></div>
+              <div id="rouletteTrack" class="roulette-track"></div>
+            </div>
+            <div class="roulette-pointer pointer-right" aria-hidden="true">◂</div>
+          </div>
+
+          <div id="resolverVerdictBox" class="resolver-verdict-box hidden">
+            <span class="verdict-kicker" id="resolverVerdictKicker">Консенсус достигнут</span>
+            <div class="verdict-text" id="resolverVerdictText"></div>
+          </div>
+
+          <div class="resolver-actions">
+            <button id="spinBtn" class="btn-gold-primary btn-lg" type="button">
+              🎲 Запустить git resolve
+            </button>
+          </div>
+
+          <!-- Панель добавления своих вариантов -->
+          <div id="customOptionsPanel" class="custom-options-panel hidden">
+            <form id="customOptionForm" class="custom-option-form">
+              <input
+                id="customOptionInput"
+                class="glass-input"
+                type="text"
+                maxlength="80"
+                placeholder="Добавьте свой вариант (например: Заказать пиццу или суши)..."
+                autocomplete="off"
+              >
+              <button class="btn-gold-outline" type="submit">Добавить</button>
+            </form>
+          </div>
+
+          <!-- Список активных вариантов -->
+          <div class="resolver-pool-wrap">
+            <div class="pool-header">
+              <span>Варианты в барабане (<span id="poolCount">0</span>)</span>
+            </div>
+            <div id="resolverPoolChips" class="pool-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           ВКЛАДКА 4: PING CHECK (ТЕСТ НА СИНХРОНИЗАЦИЮ ПАРЫ)
+           ================================================================== -->
+      <section id="tab-ping" class="tab-panel" role="tabpanel">
+        <div class="section-header section-header-stack">
+          <div>
+            <span class="section-eyebrow">COUPLE LATENCY BENCHMARK</span>
+            <h2 class="section-title">⚡ Ping Check</h2>
+            <p class="section-desc">
+              Быстрый новогодний тест на синхронизацию на 3 минуты: 10 вопросов «или / или»
+            </p>
+          </div>
+        </div>
+
+        <div class="ping-card glass-panel">
+          <!-- Экран старта -->
+          <div id="pingStartView" class="ping-view">
+            <div class="ping-radar" aria-hidden="true">
+              <span class="radar-ring ring-1"></span>
+              <span class="radar-ring ring-2"></span>
+              <span class="radar-core">⚡</span>
+            </div>
+            <h3 class="ping-view-title">Проверьте ваш Ping на 2027 год</h3>
+            <p class="ping-view-desc">
+              Сначала на 10 вопросов отвечает <strong>Марк</strong>, затем ответы шифруются и экран передаётся <strong>Маше</strong>.
+              В финале система вычислит ваш процент синхронизации и покажет отчёт по каждому пункту!
+            </p>
+            <button id="startPingBtn" class="btn-gold-primary btn-lg" type="button">
+              Начать (сначала отвечает Марк) →
+            </button>
+          </div>
+
+          <!-- Экран вопросов -->
+          <div id="pingQuizView" class="ping-view hidden">
+            <div class="ping-quiz-top">
+              <div class="player-badge" id="pingPlayerBadge">Отвечает: Марк</div>
+              <div class="ping-step-label" id="pingStepLabel">Вопрос 1 из 10</div>
+            </div>
+
+            <div class="ping-progress-track">
+              <div id="pingProgressFill" class="ping-progress-fill"></div>
+            </div>
+
+            <div class="ping-question-wrap">
+              <span id="pingQuestionTopic" class="ping-topic-tag">Рабочая среда</span>
+              <h3 class="ping-prompt-heading">Что выберете прямо сейчас?</h3>
+
+              <div class="ping-choices">
+                <button id="pingChoiceA" class="ping-choice-card" type="button" data-choice="a">
+                  <span class="choice-letter">A</span>
+                  <span class="choice-text" id="pingChoiceAText"></span>
+                </button>
+                <div class="ping-vs-badge" aria-hidden="true">VS</div>
+                <button id="pingChoiceB" class="ping-choice-card" type="button" data-choice="b">
+                  <span class="choice-letter">B</span>
+                  <span class="choice-text" id="pingChoiceBText"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Экран-шторка передачи Маше -->
+          <div id="pingCurtainView" class="ping-view hidden">
+            <div class="lock-emblem" aria-hidden="true">🔒</div>
+            <h3 class="ping-view-title">Ответы Марка зашифрованы</h3>
+            <p class="ping-view-desc">
+              Хэш зафиксирован в памяти <code class="inline-cmd">sha256:7c83fd...2027</code>.<br>
+              Передайте экран Маше — без подглядывания!
+            </p>
+            <button id="startMashaBtn" class="btn-gold-primary btn-lg" type="button">
+              Я Маша, поехали! →
+            </button>
+          </div>
+
+          <!-- Финальный SYNC REPORT -->
+          <div id="pingReportView" class="ping-view ping-report-view hidden">
+            <div class="report-hero">
+              <div class="report-score-ring">
+                <span id="reportPercent" class="report-percent">0%</span>
+                <span id="reportPingMs" class="report-ping">Ping 4 ms</span>
+              </div>
+              <div class="report-summary">
+                <span class="section-eyebrow">SYNC REPORT • 2027</span>
+                <h3 id="reportTierTitle" class="report-tier-title">Zero-Latency Soulmates</h3>
+                <p id="reportTierDesc" class="report-tier-desc"></p>
+              </div>
+            </div>
+
+            <div class="report-table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Марк</th>
+                    <th>Маша</th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="report-actions">
+              <button id="restartPingBtn" class="btn-gold-outline" type="button">
+                Пройти ещё раз ↻
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Футер с секретной пасхалкой корги -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span id="footerText">Made with ❤️ for Mark &amp; Masha • v2027.0</span>
+        <button id="corgiPawBtn" class="corgi-paw-btn" type="button" data-tooltip="Нажми на лапку 🐾" aria-label="Нажми на лапку">
+          🐾
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       КОЛЛЕКЦИОННЫЙ ВИНИЛОВЫЙ ПЛЕЕР (РУБИНОВЫЙ МРАМОРНЫЙ ВИНИЛ)
+       ====================================================================== -->
+  <aside id="vinylPlayer" class="vinyl-player is-boot-hidden" aria-label="Виниловый проигрыватель" aria-hidden="true">
+    <!-- Кнопка свернуть / развернуть -->
+    <button id="vinylCollapseBtn" class="vinyl-collapse-btn" type="button" title="Свернуть плеер" aria-label="Свернуть или развернуть плеер">
+      <span id="vinylCollapseIcon" aria-hidden="true">−</span>
+    </button>
+
+    <div class="vinyl-player-body">
+      <!-- Блок вертушки с рубиновым мраморным винилом и металлическим тонармом -->
+      <div class="turntable-deck" id="turntableDeck" role="button" tabindex="0" aria-label="Воспроизвести или поставить на паузу">
+        <div class="vinyl-platter">
+          <svg class="vinyl-svg" viewBox="0 0 200 200" width="116" height="116" aria-hidden="true">
+            <defs>
+              <!-- Основа полупрозрачного тёмно-рубинового винила -->
+              <radialGradient id="rubyBaseGrad" cx="46%" cy="42%" r="58%">
+                <stop offset="0%" stop-color="#8A142D" />
+                <stop offset="38%" stop-color="#610A1D" />
+                <stop offset="72%" stop-color="#3B0511" />
+                <stop offset="100%" stop-color="#1E0308" />
+              </radialGradient>
+
+              <!-- Яркие полупрозрачные рубиновые прожилки -->
+              <radialGradient id="rubyGlowA" cx="30%" cy="28%" r="48%">
+                <stop offset="0%" stop-color="#C92A4C" stop-opacity="0.72" />
+                <stop offset="55%" stop-color="#8E1530" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#2A040C" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="rubyGlowB" cx="74%" cy="68%" r="45%">
+                <stop offset="0%" stop-color="#B11F3E" stop-opacity="0.65" />
+                <stop offset="60%" stop-color="#6A0B20" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#190206" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Матовое тёмное «яблоко» центра -->
+              <radialGradient id="labelMatteGrad" cx="45%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#1D1D24" />
+                <stop offset="65%" stop-color="#121216" />
+                <stop offset="100%" stop-color="#0B0B0E" />
+              </radialGradient>
+
+              <!-- Анизотропные световые блики дорожек (остаются неподвижными при вращении) -->
+              <linearGradient id="vinylSheen1" x1="12%" y1="8%" x2="88%" y2="92%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                <stop offset="36%" stop-color="#FFE6EE" stop-opacity="0.04" />
+                <stop offset="48%" stop-color="#FFF0F4" stop-opacity="0.22" />
+                <stop offset="52%" stop-color="#E5C17B" stop-opacity="0.14" />
+                <stop offset="64%" stop-color="#FFFFFF" stop-opacity="0.03" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="vinylSheen2" x1="88%" y1="12%" x2="12%" y2="88%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                <stop offset="44%" stop-color="#FFD4DF" stop-opacity="0.06" />
+                <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.14" />
+                <stop offset="56%" stop-color="#FFD4DF" stop-opacity="0.04" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              </linearGradient>
+
+              <!-- Лёгкий дымчатый мраморный фильтр -->
+              <filter id="marbleSoftBlur" x="-15%" y="-15%" width="130%" height="130%">
+                <feGaussianBlur stdDeviation="3.4" />
+              </filter>
+
+              <clipPath id="vinylDiscClip">
+                <circle cx="100" cy="100" r="95" />
+              </clipPath>
+
+              <!-- Круговые дуги для тонких золотых надписей на «яблоке» -->
+              <path id="labelTopArc" d="M 75.5,100 A 24.5,24.5 0 1,1 124.5,100" />
+              <path id="labelBottomArc" d="M 72,100 A 28,28 0 0,0 128,100" />
+            </defs>
+
+            <!-- ВРАЩАЮЩАЯСЯ ГРУППА ПЛАСТИНКИ -->
+            <g class="vinyl-disc-spin">
+              <!-- Базовый рубиновый диск -->
+              <circle cx="100" cy="100" r="95" fill="url(#rubyBaseGrad)" />
+
+              <!-- Мраморные рубиново-дымчатые разводы -->
+              <g clip-path="url(#vinylDiscClip)">
+                <circle cx="100" cy="100" r="95" fill="url(#rubyGlowA)" />
+                <circle cx="100" cy="100" r="95" fill="url(#rubyGlowB)" />
+
+                <!-- Чёрно-дымчатые мраморные вихри -->
+                <g filter="url(#marbleSoftBlur)">
+                  <path d="M12,68 C42,35 76,58 106,30 C138,0 176,34 192,72 C164,95 138,62 110,88 C78,118 46,85 12,115 Z" fill="#0B0205" fill-opacity="0.62" />
+                  <path d="M18,144 C56,112 96,142 138,118 C166,102 184,126 196,154 C162,188 112,174 84,192 C52,186 28,172 18,144 Z" fill="#090204" fill-opacity="0.58" />
+                  <path d="M36,24 C66,42 74,80 50,108 C28,132 16,102 8,74 C12,48 22,32 36,24 Z" fill="#B82446" fill-opacity="0.34" />
+                  <path d="M124,18 C158,28 182,66 168,108 C156,142 134,126 126,96 C118,64 104,34 124,18 Z" fill="#9E1A39" fill-opacity="0.36" />
+                  <path d="M62,158 C92,136 132,146 154,174 C124,194 84,194 56,178 Z" fill="#C22A4C" fill-opacity="0.28" />
+                  <path d="M40,94 C72,72 128,74 162,98 C134,116 74,116 40,94 Z" fill="#070103" fill-opacity="0.44" />
+                </g>
+
+                <!-- Реалистичные концентрические дорожки -->
+                <g fill="none" stroke-linecap="round">
+                  <circle cx="100" cy="100" r="91" stroke="#F8CED9" stroke-opacity="0.16" stroke-width="0.7" />
+                  <circle cx="100" cy="100" r="86" stroke="#000000" stroke-opacity="0.34" stroke-width="0.9" />
+                  <circle cx="100" cy="100" r="81" stroke="#FFCFD9" stroke-opacity="0.12" stroke-width="0.6" />
+                  <circle cx="100" cy="100" r="76" stroke="#000000" stroke-opacity="0.32" stroke-width="0.8" />
+                  <circle cx="100" cy="100" r="71" stroke="#FFCFD9" stroke-opacity="0.11" stroke-width="0.6" />
+                  <circle cx="100" cy="100" r="66" stroke="#000000" stroke-opacity="0.34" stroke-width="1.2" />
+                  <circle cx="100" cy="100" r="61" stroke="#FFCFD9" stroke-opacity="0.12" stroke-width="0.6" />
+                  <circle cx="100" cy="100" r="56" stroke="#000000" stroke-opacity="0.3" stroke-width="0.8" />
+                  <circle cx="100" cy="100" r="51" stroke="#FFCFD9" stroke-opacity="0.11" stroke-width="0.6" />
+                  <circle cx="100" cy="100" r="46" stroke="#000000" stroke-opacity="0.36" stroke-width="1.0" />
+                  <circle cx="100" cy="100" r="41" stroke="#FFCFD9" stroke-opacity="0.14" stroke-width="0.6" />
+                </g>
+              </g>
+
+              <!-- Тонкий ободок края пластинки -->
+              <circle cx="100" cy="100" r="94.5" fill="none" stroke="#E5C17B" stroke-opacity="0.22" stroke-width="1" />
+
+              <!-- Тёмное матовое «яблоко» с тонкой золотой типографикой -->
+              <circle cx="100" cy="100" r="35.5" fill="url(#labelMatteGrad)" stroke="#E5C17B" stroke-opacity="0.58" stroke-width="0.9" />
+              <circle cx="100" cy="100" r="32.2" fill="none" stroke="#E5C17B" stroke-opacity="0.24" stroke-width="0.5" />
+              <circle cx="100" cy="100" r="14.5" fill="none" stroke="#E5C17B" stroke-opacity="0.22" stroke-width="0.5" />
+
+              <text fill="#E5C17B" font-size="6.4" font-weight="600" letter-spacing="1.4" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif">
+                <textPath href="#labelTopArc" startOffset="50%" text-anchor="middle">M&amp;M • 2027</textPath>
+              </text>
+              <text fill="#F6E2B3" fill-opacity="0.82" font-size="4.4" font-weight="500" letter-spacing="0.85" font-family="'SF Mono', Consolas, monospace">
+                <textPath href="#labelBottomArc" startOffset="50%" text-anchor="middle">SIDE A • 33 1/3 RPM</textPath>
+              </text>
+
+              <!-- Центральное отверстие и металлический шпиндель -->
+              <circle cx="100" cy="100" r="4.6" fill="#08090D" stroke="#B6B9C4" stroke-width="1.1" />
+              <circle cx="99.3" cy="99.3" r="1.4" fill="#F2F4F8" fill-opacity="0.85" />
+            </g>
+
+            <!-- НЕПОДВИЖНЫЕ БЛИКИ СВЕТА НА ДОРОЖКАХ -->
+            <g clip-path="url(#vinylDiscClip)" pointer-events="none">
+              <polygon points="100,100 18,4 78,4" fill="url(#vinylSheen1)" />
+              <polygon points="100,100 182,196 122,196" fill="url(#vinylSheen1)" />
+              <polygon points="100,100 194,30 194,76" fill="url(#vinylSheen2)" />
+              <polygon points="100,100 6,170 6,124" fill="url(#vinylSheen2)" />
+              <circle cx="100" cy="100" r="95" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5" />
+            </g>
+          </svg>
+
+          <!-- Металлический серебристый тонарм с чёрной головкой -->
+          <svg class="vinyl-tonearm" viewBox="0 0 80 120" width="54" height="82" aria-hidden="true">
+            <defs>
+              <linearGradient id="silverMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7B808E" />
+                <stop offset="35%" stop-color="#EFF2F8" />
+                <stop offset="60%" stop-color="#C6CCD8" />
+                <stop offset="100%" stop-color="#616673" />
+              </linearGradient>
+              <radialGradient id="pivotBase" cx="42%" cy="38%" r="58%">
+                <stop offset="0%" stop-color="#E7EBF2" />
+                <stop offset="45%" stop-color="#9CA3B2" />
+                <stop offset="100%" stop-color="#373B45" />
+              </radialGradient>
+            </defs>
+            <!-- Противовес -->
+            <rect x="46" y="4" width="12" height="11" rx="2.5" fill="url(#silverMetal)" stroke="#22252D" stroke-width="0.8" />
+            <!-- Опорный узел -->
+            <circle cx="52" cy="24" r="12" fill="#171920" stroke="#7E8494" stroke-width="1.2" />
+            <circle cx="52" cy="24" r="7.5" fill="url(#pivotBase)" />
+            <circle cx="52" cy="24" r="2.2" fill="#16181F" />
+            <!-- Изогнутая серебристая трубка тонарма -->
+            <path d="M52,24 L52,58 C52,72 45,82 32,93" fill="none" stroke="url(#silverMetal)" stroke-width="4.2" stroke-linecap="round" />
+            <path d="M51,24 L51,58 C51,71 44,81 31,92" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round" />
+            <!-- Чёрная коллекционная головка (headshell / cartridge) -->
+            <g transform="translate(26, 94) rotate(36)">
+              <rect x="-5" y="-5" width="10" height="19" rx="2.2" fill="#121318" stroke="#4D5260" stroke-width="0.9" />
+              <line x1="-2.5" y1="0" x2="2.5" y2="0" stroke="#E5C17B" stroke-width="1.1" />
+              <circle cx="0" cy="11.5" r="1.4" fill="#E5C17B" />
+              <!-- Ручка подъёма на головке -->
+              <path d="M5,4 L10,2" stroke="#D5DAE4" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Панель управления плеером -->
+      <div class="vinyl-controls-col">
+        <div class="vinyl-track-meta">
+          <span class="vinyl-status-dot" id="vinylStatusDot" aria-hidden="true"></span>
+          <div class="vinyl-track-texts">
+            <div id="vinylTrackTitle" class="vinyl-track-title" title="Christmas Time Is Here (Instrumental)">Christmas Time Is Here</div>
+            <div id="vinylTrackSub" class="vinyl-track-sub" title="Vince Guaraldi Trio">Vince Guaraldi Trio</div>
+          </div>
+        </div>
+
+        <canvas id="eqCanvas" class="eq-canvas" width="136" height="26" aria-hidden="true"></canvas>
+
+        <div class="vinyl-action-row">
+          <button id="vinylPlayBtn" class="vinyl-play-btn" type="button" aria-label="Воспроизвести музыку">
+            <svg id="vinylPlayIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <polygon points="7,4 20,12 7,20"></polygon>
+            </svg>
+            <svg id="vinylPauseIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+
+          <div class="vinyl-volume-wrap" title="Громкость музыки">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <input id="vinylVolumeSlider" class="vinyl-volume-slider" type="range" min="0" max="1" step="0.02" value="0.6" aria-label="Громкость плеера">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Компактная свернутая капсула -->
+    <button id="vinylMiniPill" class="vinyl-mini-pill hidden" type="button" aria-label="Развернуть виниловый проигрыватель">
+      <span class="mini-ruby-disc" aria-hidden="true"></span>
+      <span class="mini-pill-label">Vinyl</span>
+    </button>
+  </aside>
+
+  <!-- ======================================================================
+       ЛАЙТБОКС ПРОСМОТРА ФОТОГРАФИЙ
+       ====================================================================== -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Закрыть (Esc)">✕</button>
+    <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button" aria-label="Предыдущее фото">←</button>
+    <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Следующее фото">→</button>
+
+    <div class="lightbox-stage">
+      <div id="lightboxMediaWrap" class="lightbox-media-wrap"></div>
+      <div class="lightbox-info">
+        <div class="lightbox-info-top">
+          <span id="lightboxVersion" class="version-pill">v2027.0</span>
+          <span id="lightboxCounter" class="lightbox-counter">1 / 7</span>
+        </div>
+        <h3 id="lightboxTitle" class="lightbox-title"></h3>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ СВОЮ ИДЕЮ СВИДАНИЯ
+       ====================================================================== -->
+  <div id="addDateModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addDateModalTitle">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="addDateModalTitle" class="modal-title">✨ Новая идея свидания на 2027</h3>
+        <button id="closeAddDateModal" class="modal-close-btn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="addDateForm" class="modal-form">
+        <label class="field-label" for="newDateTagInput">Тег / настроение (необязательно)</label>
+        <input id="newDateTagInput" class="glass-input" type="text" maxlength="24" placeholder="Например: Кофе, Книги, Путешествие...">
+
+        <label class="field-label" for="newDateTextInput">Описание идеи свидания</label>
+        <textarea id="newDateTextInput" class="glass-input glass-textarea" rows="3" maxlength="220" required placeholder="Напишите уютную идею, которую спрячем под золотым слоем..."></textarea>
+
+        <div class="modal-actions">
+          <button id="cancelAddDateBtn" class="btn-ghost" type="button">Отмена</button>
+          <button class="btn-gold-primary" type="submit">Спрятать под золото ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       СЕКРЕТНЫЙ БЕГУЩИЙ SVG-КОРГИ И УВЕДОМЛЕНИЯ (TOASTS)
+       ====================================================================== -->
+  <div id="corgiRunner" class="corgi-runner hidden" aria-hidden="true">
+    <svg class="corgi-svg" viewBox="0 0 130 88" width="116" height="78">
+      <!-- Мягкая тень на земле -->
+      <ellipse cx="64" cy="81" rx="34" ry="5" fill="#000000" fill-opacity="0.38" />
+      <!-- Задние лапки -->
+      <g class="corgi-leg leg-back-a">
+        <rect x="30" y="57" width="11" height="20" rx="5.5" fill="#C9793B" />
+        <ellipse cx="37" cy="76" rx="6.5" ry="4" fill="#FFF7EB" />
+      </g>
+      <g class="corgi-leg leg-front-b">
+        <rect x="74" y="57" width="11" height="20" rx="5.5" fill="#C9793B" />
+        <ellipse cx="81" cy="76" rx="6.5" ry="4" fill="#FFF7EB" />
+      </g>
+      <!-- Пушистый короткий хвостик -->
+      <g class="corgi-tail">
+        <ellipse cx="22" cy="44" rx="8" ry="6" fill="#E3924E" />
+        <ellipse cx="20" cy="43" rx="4.5" ry="3.5" fill="#FFF7EB" />
+      </g>
+      <!-- Пушистое тело корги -->
+      <rect x="24" y="34" width="66" height="32" rx="16" fill="#E5954F" />
+      <!-- Белое пузико и пушистая грудка -->
+      <path d="M36,56 C52,67 80,67 90,54 C93,48 92,40 85,37 C80,45 72,53 56,55 C45,56 38,54 36,56 Z" fill="#FFF7EB" />
+      <!-- Передние и вторые лапки -->
+      <g class="corgi-leg leg-back-b">
+        <rect x="38" y="58" width="11" height="20" rx="5.5" fill="#E5954F" />
+        <ellipse cx="45" cy="77" rx="6.5" ry="4" fill="#FFF7EB" />
+      </g>
+      <g class="corgi-leg leg-front-a">
+        <rect x="81" y="58" width="11" height="20" rx="5.5" fill="#E5954F" />
+        <ellipse cx="88" cy="77" rx="6.5" ry="4" fill="#FFF7EB" />
+      </g>
+      <!-- Голова и знаменитые большие уши корги -->
+      <g class="corgi-head">
+        <!-- Левое ухо -->
+        <path d="M84,26 L77,6 C83,5 93,12 95,22 Z" fill="#E5954F" />
+        <path d="M84,23 L80,10 C84,10 90,15 91,21 Z" fill="#F8C6C8" />
+        <!-- Правое ухо -->
+        <path d="M97,24 L106,5 C112,8 112,19 106,28 Z" fill="#E5954F" />
+        <path d="M99,23 L105,10 C108,12 108,19 104,25 Z" fill="#F8C6C8" />
+        <!-- Мордочка -->
+        <ellipse cx="97" cy="34" rx="17" ry="15" fill="#E5954F" />
+        <!-- Белая проточина и щёчки -->
+        <path d="M98,21 C101,21 103,26 104,31 C111,32 117,35 117,40 C117,46 109,49 99,49 C90,49 84,45 86,39 C89,37 94,35 95,30 C96,25 96,21 98,21 Z" fill="#FFF7EB" />
+        <!-- Счастливый глазик и носик -->
+        <circle cx="94" cy="32" r="2.6" fill="#18151A" />
+        <circle cx="94.9" cy="31.1" r="0.9" fill="#FFFFFF" />
+        <circle cx="105.5" cy="32" r="2.5" fill="#18151A" />
+        <circle cx="106.3" cy="31.1" r="0.85" fill="#FFFFFF" />
+        <ellipse cx="113.5" cy="37.5" rx="3.4" ry="2.5" fill="#1A161B" />
+        <!-- Улыбка и милый язычок -->
+        <path d="M106,42 Q110,45 113,41.5" fill="none" stroke="#1A161B" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M108.5,43.2 C108.5,47.5 113,47.5 112.5,42.8 Z" fill="#F08A9B" />
+        <!-- Маленький золотой ошейник с жетоном -->
+        <path d="M81,43 C87,49 96,50 101,47" fill="none" stroke="#E5C17B" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="97" cy="51.5" r="2.8" fill="#F6E2B3" stroke="#C59843" stroke-width="0.8" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
