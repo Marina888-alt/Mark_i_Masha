@@ -2965,7 +2965,16 @@ textarea:focus-visible {
   }
 
   .app-main {
-    padding: 18px 14px 120px;
+    padding: 18px 14px 48px;
+  }
+
+  .app-footer {
+    padding: 22px 16px 92px;
+  }
+
+  .footer-inner {
+    flex-wrap: wrap;
+    text-align: center;
   }
 
   .terminal-body {
